@@ -1,13 +1,13 @@
 import CodeShape from './index'
 import { uniqueId } from 'utils/utils'
-import { DotShape, ShapeType } from 'types'
+import { DotShape, ShapeStyles, ShapeType } from 'types'
 import { defaultStyle } from 'state/shape-styles'
-import Utils from './utils'
 
+/**
+ * ## Dot
+ */
 export default class Dot extends CodeShape<DotShape> {
-  constructor(props = {} as Partial<DotShape>) {
-    props.point = Utils.vectorToPoint(props.point)
-
+  constructor(props = {} as Partial<DotShape> & Partial<ShapeStyles>) {
     super({
       id: uniqueId(),
       seed: Math.random(),
@@ -28,13 +28,5 @@ export default class Dot extends CodeShape<DotShape> {
         isFilled: true,
       },
     })
-  }
-
-  export(): DotShape {
-    const shape = { ...this.shape }
-
-    shape.point = Utils.vectorToPoint(shape.point)
-
-    return shape
   }
 }
