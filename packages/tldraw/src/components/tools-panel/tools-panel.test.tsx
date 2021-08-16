@@ -3,7 +3,7 @@ import { ToolsPanel } from './tools-panel'
 import { renderWithContext } from '~test'
 
 describe('tools panel', () => {
-  test('mounts component', () => {
+  test('mounts component without crashing', () => {
     renderWithContext(<ToolsPanel />)
   })
 })
