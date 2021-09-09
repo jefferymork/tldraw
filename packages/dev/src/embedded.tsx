@@ -1,7 +1,7 @@
 import * as React from 'react'
 import Editor from './components/editor'
 
-export default function BasicUsage(): JSX.Element {
+export default function Embedded(): JSX.Element {
   return (
     <div>
       <div
