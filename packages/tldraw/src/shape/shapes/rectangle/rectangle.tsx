@@ -7,6 +7,7 @@ import {
   Intersect,
   TLShapeProps,
   SVGContainer,
+  HTMLContainer,
 } from '@tldraw/core'
 import getStroke from 'perfect-freehand'
 import { getPerfectDashProps, defaultStyle, getShapeStyle } from '~shape/shape-styles'
@@ -120,7 +121,7 @@ export class Rectangle extends TLDrawShapeUtil<RectangleShape, SVGSVGElement> {
       })
 
       return (
-        <g ref={ref} {...events}>
+        <SVGContainer ref={ref} {...events}>
           {isBinding && (
             <rect
               className="tl-binding-indicator"
@@ -141,7 +142,7 @@ export class Rectangle extends TLDrawShapeUtil<RectangleShape, SVGSVGElement> {
             pointerEvents="all"
           />
           <g pointerEvents="stroke">{paths}</g>
-        </g>
+        </SVGContainer>
       )
     }
   )
@@ -270,19 +271,6 @@ export class Rectangle extends TLDrawShapeUtil<RectangleShape, SVGSVGElement> {
       point: Vec.clampV(bindingPoint, 0, 1),
       distance,
     }
-  }
-
-  hitTest(shape: RectangleShape, point: number[]) {
-    return Utils.pointInBounds(point, this.getBounds(shape))
-  }
-
-  hitTestBounds(shape: RectangleShape, bounds: TLBounds) {
-    const rotatedCorners = Utils.getRotatedCorners(this.getBounds(shape), shape.rotation)
-
-    return (
-      rotatedCorners.every((point) => Utils.pointInBounds(point, bounds)) ||
-      Intersect.polyline.bounds(rotatedCorners, bounds).length > 0
-    )
   }
 
   transform(
