@@ -1,12 +1,16 @@
-import { TLDraw, TLDrawState, Data, TLDrawDocument } from '@tldraw/tldraw'
+import { TLDraw, TLDrawState, Data, TLDrawDocument, TLDrawUser } from '@tldraw/tldraw'
 import * as gtag from '-utils/gtag'
 import * as React from 'react'
-import { createClient } from '@liveblocks/client'
+import { createClient, Presence } from '@liveblocks/client'
 import { LiveblocksProvider, RoomProvider, useObject, useErrorListener } from '@liveblocks/react'
 import { Utils } from '@tldraw/core'
 
+interface TLDrawPresence extends Presence {
+  user: TLDrawUser
+}
+
 const client = createClient({
-  publicApiKey: 'pk_live_1LJGGaqBSNLjLT-4Jalkl-U9',
+  publicApiKey: process.env.NEXT_PUBLIC_LIVEBLOCKS_PUBLIC_API_KEY,
 })
 
 export default function MultiplayerEditor({ id }: { id: string }) {
@@ -20,19 +24,18 @@ export default function MultiplayerEditor({ id }: { id: string }) {
 }
 
 function Editor({ id }: { id: string }) {
-  const [uuid] = React.useState(() => Utils.uniqueId())
-  const [error, setError] = React.useState<Error>(null)
+  const [docId] = React.useState(() => Utils.uniqueId())
+
+  const [error, setError] = React.useState<Error>()
+
   const [tlstate, setTlstate] = React.useState<TLDrawState>()
 
-  useErrorListener((err) => {
-    console.log(err)
-    setError(err)
-  })
+  useErrorListener((err) => setError(err))
 
   const doc = useObject<{ uuid: string; document: TLDrawDocument }>('doc', {
-    uuid,
+    uuid: docId,
     document: {
-      id,
+      id: 'test-room',
       pages: {
         page: {
           id: 'page',
@@ -61,9 +64,9 @@ function Editor({ id }: { id: string }) {
     setTlstate(tlstate)
   }, [])
 
-  // Send events to gtag as actions.
   const handleChange = React.useCallback(
     (_tlstate: TLDrawState, state: Data, reason: string) => {
+      // If the client updates its document, update the room's document / gtag
       if (reason.startsWith('command')) {
         gtag.event({
           action: reason,
@@ -72,37 +75,86 @@ function Editor({ id }: { id: string }) {
           value: 0,
         })
 
-        if (doc) {
-          doc.update({ uuid, document: state.document })
-        }
+        doc?.update({ uuid: docId, document: state.document })
+      }
+
+      // When the client updates its presence, update the room
+      if (reason === 'patch:room:self:update' && state.room) {
+        const room = client.getRoom(id)
+        if (!room) return
+        const { userId, users } = state.room
+        room.updatePresence({ id: userId, user: users[userId] })
       }
     },
-    [uuid, doc]
+    [docId, doc, id]
   )
 
   React.useEffect(() => {
+    const room = client.getRoom(id)
+
+    if (!room) return
     if (!doc) return
     if (!tlstate) return
 
-    function updateState() {
+    // Update the user's presence with the user from state
+    const { users, userId } = tlstate.state.room
+    room.updatePresence({ id: userId, user: users[userId] })
+
+    // Subscribe to presence changes; when others change, update the state
+    room.subscribe<TLDrawPresence>('others', (others) => {
+      tlstate.updateUsers(
+        others
+          .toArray()
+          .filter((other) => other.presence)
+          // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
+          .map((other) => other.presence!.user)
+          .filter(Boolean)
+      )
+    })
+
+    room.subscribe('event', (event) => {
+      if (event.event?.name === 'exit') {
+        tlstate.removeUser(event.event.userId)
+      }
+    })
+
+    function handleDocumentUpdates() {
+      if (!doc) return
+      if (!tlstate) return
+
       const docObject = doc.toObject()
-      if (docObject.uuid === uuid) return
-      tlstate.mergeDocument(docObject.document)
+
+      // Only merge the change if it caused by someone else
+      if (docObject.uuid !== docId) {
+        tlstate.mergeDocument(docObject.document)
+      }
     }
 
-    updateState()
-    doc.subscribe(updateState)
+    function handleExit() {
+      room?.broadcastEvent({ name: 'exit', userId: tlstate?.state.room.userId })
+    }
 
-    return () => doc.unsubscribe(updateState)
-  }, [doc, uuid, tlstate])
+    window.addEventListener('beforeunload', handleExit)
+
+    // When the shared document changes, update the state
+    doc.subscribe(handleDocumentUpdates)
+
+    // Load the shared document
+    tlstate.loadDocument(doc.toObject().document)
+
+    return () => {
+      window.removeEventListener('beforeunload', handleExit)
+      doc.unsubscribe(handleDocumentUpdates)
+    }
+  }, [doc, docId, tlstate, id])
 
   if (error) return <div>Error: {error.message}</div>
 
-  if (doc === null) return <div>loading...</div>
+  if (doc === null) return <div>Loading...</div>
 
   return (
     <div className="tldraw">
-      <TLDraw onMount={handleMount} onChange={handleChange} autofocus />
+      <TLDraw onMount={handleMount} onChange={handleChange} showPages={false} autofocus />
     </div>
   )
 }
