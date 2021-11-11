@@ -1,6 +1,10 @@
 import * as React from 'react'
-import Editor from './components/editor'
+import { TLDraw } from '@tldraw/tldraw'
 
 export default function Basic(): JSX.Element {
-  return <Editor />
+  return (
+    <div className="tldraw">
+      <TLDraw />
+    </div>
+  )
 }
