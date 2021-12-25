@@ -4,7 +4,6 @@ import * as React from 'react'
 import type { TldrawApp, TDUser, TDShape, TDBinding, TDDocument } from '@tldraw/tldraw'
 import { useRedo, useUndo, useRoom, useUpdateMyPresence } from '@liveblocks/react'
 import { LiveMap, LiveObject } from '@liveblocks/client'
-import { Utils } from '@tldraw/core'
 
 declare const window: Window & { app: TldrawApp }
 
@@ -188,7 +187,6 @@ export function useMultiplayerState(roomId: string) {
 
         // Update the document with initial content
         handleChanges()
-
         setLoading(false)
       }
     }
