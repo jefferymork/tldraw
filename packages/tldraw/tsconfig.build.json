@@ -17,6 +17,5 @@
     "declaration": true,
     "declarationMap": true,
     "sourceMap": true
-  },
-  "references": [{ "path": "../vec" }, { "path": "../intersect" }, { "path": "../core" }]
+  }
 }
