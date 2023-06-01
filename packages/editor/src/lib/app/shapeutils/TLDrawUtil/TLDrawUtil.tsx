@@ -137,7 +137,7 @@ export class TLDrawUtil extends TLShapeUtil<TLDrawShape> {
 			sw += rng(shape.id)() * (strokeWidth / 6)
 		}
 
-		const options = getFreehandOptions(shape, sw, showAsComplete, forceSolid)
+		const options = getFreehandOptions(shape.props, sw, showAsComplete, forceSolid)
 		const strokePoints = getStrokePoints(allPointsFromSegments, options)
 
 		const solidStrokePath =
@@ -201,7 +201,7 @@ export class TLDrawUtil extends TLShapeUtil<TLDrawShape> {
 		}
 
 		const showAsComplete = shape.props.isComplete || last(shape.props.segments)?.type === 'straight'
-		const options = getFreehandOptions(shape, sw, showAsComplete, true)
+		const options = getFreehandOptions(shape.props, sw, showAsComplete, true)
 		const strokePoints = getStrokePoints(allPointsFromSegments, options)
 		const solidStrokePath =
 			strokePoints.length > 1
@@ -224,7 +224,7 @@ export class TLDrawUtil extends TLShapeUtil<TLDrawShape> {
 			sw += rng(shape.id)() * (strokeWidth / 6)
 		}
 
-		const options = getFreehandOptions(shape, sw, showAsComplete, false)
+		const options = getFreehandOptions(shape.props, sw, showAsComplete, false)
 		const strokePoints = getStrokePoints(allPointsFromSegments, options)
 		const solidStrokePath =
 			strokePoints.length > 1
