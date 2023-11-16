@@ -50,7 +50,7 @@ export class DraggingHandle extends StateNode {
 	) => {
 		const { shape, isCreating, handle } = info
 		this.info = info
-		this.parent.currentToolIdMask = info.onInteractionEnd
+		this.parent.setCurrentToolIdMask(info.onInteractionEnd)
 		this.shapeId = shape.id
 		this.markId = isCreating ? `creating:${shape.id}` : 'dragging handle'
 		if (!isCreating) this.editor.mark(this.markId)
@@ -166,7 +166,7 @@ export class DraggingHandle extends StateNode {
 	}
 
 	override onExit = () => {
-		this.parent.currentToolIdMask = undefined
+		this.parent.setCurrentToolIdMask(undefined)
 		this.editor.setHintingShapes([])
 		this.editor.snaps.clear()
 		this.editor.updateInstanceState(
