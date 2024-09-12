@@ -1,5 +1,6 @@
 import { APIGroup } from '@/types/content-types'
 import { TldrawApiModel } from '@/utils/TldrawApiModel'
+import { TABLE_OF_CONTENTS_CLASSNAME } from '@/utils/config'
 import {
 	ApiClass,
 	ApiConstructSignature,
@@ -24,7 +25,7 @@ import {
 	Excerpt,
 	HeritageType,
 } from '@microsoft/api-extractor-model'
-import { MarkdownWriter, formatWithPrettier, getPath, getSlug } from '../utils'
+import { MarkdownWriter, formatWithPrettier, getPath, getSlug } from './utils'
 
 interface Result {
 	markdown: string
@@ -114,7 +115,7 @@ export async function getApiMarkdown(
 	await addDeprecationNotice(result, item)
 
 	if (toc.markdown.length) {
-		result.markdown += `<details className="article__table-of-contents">\n\t<summary>Table of contents</summary>\n`
+		result.markdown += `<details className="${TABLE_OF_CONTENTS_CLASSNAME}">\n\t<summary>Table of contents</summary>\n`
 		addMarkdown(result, toc.markdown)
 		result.markdown += `</details>\n\n`
 	}
@@ -260,16 +261,6 @@ async function addFrontmatter(
 	categoryName: string,
 	order: number
 ) {
-	let description = ''
-	if (member instanceof ApiDocumentedItem && member.tsdocComment) {
-		const comment = await MarkdownWriter.docNodeToMarkdown(
-			member,
-			member.tsdocComment.summarySection
-		)
-		// only up to the first newline
-		description = comment.trim().split('\n')[0].replace(/:/g, '')
-	}
-
 	let kw = ''
 
 	if (result.keywords.length) {
@@ -283,7 +274,6 @@ async function addFrontmatter(
 	const frontmatter: Record<string, string> = {
 		title: member.displayName,
 		status: 'published',
-		description,
 		category: categoryName,
 		group: model.isComponent(member) ? APIGroup.Component : member.kind,
 		date,
@@ -338,11 +328,11 @@ function addMemberNameAndMeta(
 
 	const tags = getTags(model, item, { isComponentProp, includeKind: false })
 	result.markdown += [
-		`<TitleWithSourceLink tags={${JSON.stringify(tags)}} inherited={${JSON.stringify(inherited)}}>`,
+		`<ApiMemberTitle tags={${JSON.stringify(tags)}} inherited={${JSON.stringify(inherited)}}>`,
 		'',
 		heading,
 		'',
-		'</TitleWithSourceLink>',
+		'</ApiMemberTitle>',
 		'',
 	].join('\n')
 }

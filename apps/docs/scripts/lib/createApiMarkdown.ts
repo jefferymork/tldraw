@@ -3,8 +3,8 @@ import { TldrawApiModel } from '@/utils/TldrawApiModel'
 import { nicelog } from '@/utils/nicelog'
 import fs from 'fs'
 import path from 'path'
-import { CONTENT_DIR, getSlug } from '../utils'
 import { getApiMarkdown } from './getApiMarkdown'
+import { CONTENT_DIR, getSlug } from './utils'
 
 export async function createApiMarkdown() {
 	const apiInputSection: InputSection = {

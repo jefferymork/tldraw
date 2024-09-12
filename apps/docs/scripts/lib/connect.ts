@@ -88,7 +88,6 @@ export async function connect(opts: { reset?: boolean; mode: 'readonly' | 'readw
 			level INTEGER NOT NULL,
 			title TEXT NOT NULL,
 			slug TEXT NOT NULL,
-			isCode BOOL NOT NULL,
 			path TEXT NOT NULL,
 			FOREIGN KEY (articleId) REFERENCES articles(id)
 		)`)

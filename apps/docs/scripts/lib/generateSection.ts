@@ -10,7 +10,7 @@ import {
 	InputSection,
 	Section,
 } from '../../types/content-types'
-import { CONTENT_DIR } from '../utils'
+import { CONTENT_DIR } from './utils'
 
 export function generateSection(section: InputSection, articles: Articles, index: number): Section {
 	const { id: sectionId, sidebar_behavior, categories: sectionCategories } = section
